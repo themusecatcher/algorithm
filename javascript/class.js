@@ -81,6 +81,7 @@ Bar.sonClassMethod() // 'hello, too
 Foo.prop = 1 // 老写法，定义了一个静态属性 prop
 console.log(Foo.prop)
 // 新写法
-class Foo {
+class FooStaticProp { // 与上方 Foo 同名会重复声明，故换名演示
   static prop = 1
 }
+console.log(FooStaticProp.prop) // 1

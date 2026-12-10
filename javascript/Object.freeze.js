@@ -32,12 +32,21 @@ const deepFreeze = function (obj) {
   return Object.freeze(obj)
 }
 deepFreeze(player)
-player.num.b.c = 3 // 对象属性也无法修改
+try {
+  player.num.b.c = 3 // 对象属性也无法修改
+} catch (err) {
+  // 严格模式（ESM 模块顶层）下给冻结属性赋值会直接抛错，非严格模式下则静默失败
+  console.log(err.name + ':', err.message)
+}
 console.log('player:', player) // { name: 'Curry', age: 34, num: { a: 2, b: { c: 2 } } }
 const list = [1, 2, 3, { name: 'curry' }, 5]
 deepFreeze(list) // 深冻结
 // Object.freeze(list) // 浅冻结
-list[3].name = 'sc'
+try {
+  list[3].name = 'sc' // 深冻结后数组元素对象同样无法修改
+} catch (err) {
+  console.log(err.name + ':', err.message)
+}
 console.log('list:', list)
 console.log(Object.isFrozen(list)) // true
 

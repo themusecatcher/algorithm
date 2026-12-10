@@ -43,10 +43,8 @@ class ASwitch extends HTMLElement {
   attributeChangedCallback(name, oldValue, newValue) {
     console.log('a-switch attributeChangedCallback', name, oldValue, newValue)
     this.state.checked = this.getAttribute('default-checked') === 'true'
-    const core = this.querySelector('.switch-core')
-    if (core) {
-      this.toggleChecked()
-    }
+    // 首次触发发生在 connectedCallback 之前，此时内部 DOM 尚未构建，toggleChecked 内部会判空
+    this.toggleChecked()
   }
 
   toggleChecked() {
@@ -56,7 +54,7 @@ class ASwitch extends HTMLElement {
      * 如果设置为 false，仅会删除标记列表中匹配的给定标记，且不会再度添加。
      * 如果设置为 true，仅在标记列表中添加给定标记，且不会再度删除。
      */
-    core.classList.toggle('checked', this.state.checked)
+    core?.classList.toggle('checked', this.state.checked)
   }
   
   /**
@@ -69,12 +67,12 @@ class ASwitch extends HTMLElement {
     console.log('a-switch connectedCallback')
     const template = document.querySelector('#a-switch-template')
     console.log('template', template)
+    if (!template) return // 模板缺失时直接退出，避免后续读取 content 报错
     const components = template.content.cloneNode(true) // 深度克隆
     this.innerHTML = '' // 清空当前元素
     this.appendChild(components)
     this.toggleChecked()
-    const core = this.querySelector('.switch-core')
-    core.addEventListener('click', () => {
+    this.querySelector('.switch-core')?.addEventListener('click', () => {
       this.state.checked = !this.state.checked
       this.toggleChecked()
     })

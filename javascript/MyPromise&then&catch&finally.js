@@ -93,6 +93,16 @@ class MyPromise {
     }
   }
   /*
+    static：方法挂在类本身而非 prototype，调用方式是 MyPromise.resolve()，实例上没有这个方法。
+    resolve 不依赖任何实例状态（then / catch / finally 才需要读 #state、#thenables），
+    只是把值包成一个新的 promise，所以和原生 Promise.resolve / Promise.reject 一样定义为静态。
+  */
+  static resolve(value) {
+    if (value instanceof MyPromise) return value // 已是 MyPromise 时直接复用，避免多包一层
+    return new MyPromise((resolve) => resolve(value))
+  }
+
+  /*
     onFulfilled 可选：一个在此 Promise 对象被兑现时异步执行的函数。它的返回值将成为 then() 返回的 Promise 对象的兑现值。
     onRejected 可选：一个在此 Promise 对象被拒绝时异步执行的函数。它的返回值将成为 catch() 返回的 Promise 对象的兑现值。
   */
@@ -115,13 +125,9 @@ class MyPromise {
   }
 
   finally(onFinally) {
-    this.then(
-      (value) => {
-        MyPromise.resolve(onFinally()).then(() => value)
-      },
-      (reason) => {
-        MyPromise.resolve(onFinally()).then(() => { throw reason })
-      }
+    return this.then(
+      (value) => MyPromise.resolve(onFinally()).then(() => value),
+      (reason) => MyPromise.resolve(onFinally()).then(() => { throw reason })
     )
   }
 }
@@ -133,6 +139,8 @@ const p1 = new Promise((resolve, reject) => {
 console.log('p1', p1)
 const p2 = new Promise(() => { throw 123 })
 console.log('p2', p2)
+// executor 抛错会让 Promise 变为 rejected，不接住则触发 unhandledRejection 中断进程
+p2.catch((err) => console.log('p2 catch', err))
 const p3 = new Promise((resolve, reject) => {
   setTimeout(() => {
     resolve('setTimeout') // 无法捕获

@@ -34,9 +34,8 @@ console.log('bubbleSort:', bubbleSort(bubbleList))
 const selectList = [5, 0, 1, 10, -5]
 function selectSort (list) {
 	const len = list.length
-	let minIndex = i
 	for (let i = 0; i < len - 1; i++) {
-		minIndex = i
+		let minIndex = i
 		for (let j = i + 1; j < len; j++) {
 			if (list[j] < list[minIndex]) {
 				minIndex = j

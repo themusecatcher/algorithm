@@ -40,7 +40,13 @@ function getName () {
 }
 var curryName = getName.bind(player)
 console.log(curryName) // function getName () {...}
-console.log('getName:', getName()) // undefined
+// ESM 模块顶层是严格模式，this 为 undefined，直接取值会抛 TypeError；
+// 非严格模式下 this 指向全局对象，结果为 undefined
+try {
+  console.log('getName:', getName()) // undefined
+} catch (err) {
+  console.log('getName:', err.name + ':', err.message)
+}
 console.log('curryName:', curryName()) // curry
 // 参数的使用
 function foo (a, b, c) {

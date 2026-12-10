@@ -16,7 +16,7 @@ var source = {
     age: 34
   }
 }
-var target = Object.assign(target, source)
+var target = Object.assign({}, source)
 target.name = 'curry' // 基本类型
 target.player.num = 3 // 引用类型，也会改变 source
 console.log('source:', source) // { name: '库里', player: { num: 3, age: 34 } }
@@ -29,7 +29,7 @@ var source = [
     age: 34
   }
 ]
-var target = Object.assign(target, source)
+var target = Object.assign([], source)
 target[0] = 'curry' // 基本类型
 target[1].num = 3 // 引用类型，也会改变 source
 console.log('source:', source) // [ '库里', { num: 3, age: 34 } ]
@@ -94,24 +94,27 @@ console.log('source:', source) // [ '库里', { num: 30, age: 34 } ]
 console.log('target:', target) // [ 'curry', { num: 3, age: 34 } ]
 
 // JSON.parse(JSON.stringify())深拷贝存在的问题
-let source = {
-  name: '库里',
-  player: {
-    num: 30,
-    age: 34
-  },
-  date: new Date(), // 深拷贝后类型会变为string
-  reg: /^[1-9]$/, // 或new RegExp('[1-9]')，深拷贝后会变为空对象{}
-  err: new Error('err'), // 深拷贝后会变为空对象{}
-  undef: undefined, // 深拷贝后会丢失
-  func: () => { console.log('func') }, // 深拷贝后会丢失
-  nan: NaN, // 深拷贝后会变成null
-  infinityMax: Infinity, // 深拷贝后会变成null
-  infinityMin: -Infinity // 深拷贝后会变成null
+// 上面小节已用 var 声明过 source / target，这里用块级作用域隔离，避免 let / const 重复声明报错
+{
+  let source = {
+    name: '库里',
+    player: {
+      num: 30,
+      age: 34
+    },
+    date: new Date(), // 深拷贝后类型会变为string
+    reg: /^[1-9]$/, // 或new RegExp('[1-9]')，深拷贝后会变为空对象{}
+    err: new Error('err'), // 深拷贝后会变为空对象{}
+    undef: undefined, // 深拷贝后会丢失
+    func: () => { console.log('func') }, // 深拷贝后会丢失
+    nan: NaN, // 深拷贝后会变成null
+    infinityMax: Infinity, // 深拷贝后会变成null
+    infinityMin: -Infinity // 深拷贝后会变成null
+  }
+  // source.child = source // 循环引用后，深拷贝报错：TypeError: Converting circular structure to JSON
+  const target = JSON.parse(JSON.stringify(source))
+  console.log('type:', typeof source.date) // object
+  console.log('type:', typeof target.date) // string
+  console.log('source:', source)
+  console.log('target:', target)
 }
-// source.child = source // 循环引用后，深拷贝报错：TypeError: Converting circular structure to JSON
-const target = JSON.parse(JSON.stringify(source))
-console.log('type:', typeof source.date) // object
-console.log('type:', typeof target.date) // string
-console.log('source:', source)
-console.log('target:', target)
