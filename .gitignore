@@ -1,0 +1,12 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+
+# 编辑器 / Code Runner 临时文件
+tempCodeRunnerFile.js
+
+# 系统与日志
+.DS_Store
+*.log

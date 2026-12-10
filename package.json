@@ -1,18 +1,23 @@
 {
   "name": "algorithm",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
-  "description": "JavaScript & TypeScript 练习学习笔记",
+  "description": "JavaScript & TypeScript & Sass & Web Components 练习学习笔记",
   "scripts": {
-    "push": "sh push.sh",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "push": "sh push.sh"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/themusecatcher/algorithm.git"
   },
   "keywords": [
-    "algorithm"
+    "javascript",
+    "typescript",
+    "sass",
+    "web-components",
+    "algorithm",
+    "notes"
   ],
   "author": "theMuseCatcher",
   "license": "ISC",
