@@ -42,11 +42,18 @@ type DeepReadonly<T> = {
 }
 
 /*
-  T: Type 表示通用类型
-  K: Keys 表示对象类型的属性键
-  P: Property 表示对象的属性（键）
-  keyof：如 [keyof T]（生成联合类型）作用于类型，生成一个类型的所有属性名（键）的联合类型。
-  in：如 [in K]（遍历联合类型）作用于显式定义的联合类型，生成映射类型的属性。（在映射类型中遍历一个联合类型的成员，生成新属性）
+  泛型参数名只是约定，可任意替换；语义由出现位置和 extends 约束决定：
+  T: Type，被操作的目标类型
+  K: Keys，键的集合，是一个联合类型（通常是 keyof T 的结果）
+  P: Property，映射类型里的循环变量，代表单个键
+
+  keyof T：作用于类型，产出由 T 的所有键名组成的联合类型；直接写 keyof T，不加方括号
+  in：消费联合类型，右侧可以是显式联合，也可以是 keyof T 的结果，
+      左侧必须紧跟一个类型变量名，如 [P in K]，按成员逐个生成映射类型的新属性
+  T[P]：索引访问类型，取 T 中键 P 对应的值类型
+
+  一句话记忆：[P in keyof T] 中 keyof 产出联合、in 逐个消费，
+  所以 K 是集合、P 是元素，T[P] 是元素对应的值类型
 */
 
 // 泛型类型工具 Pick<T, K> & Omit<T, K> & Record<K, T> 实现
@@ -62,12 +69,20 @@ type MyPick<T, K extends keyof T> = {
 
 // 从类型 T 中 排除指定的属性集合 K，生成新的类型。
 type MyOmit<T, K extends keyof T> = {
-  [P in Exclude<keyof T, K>]: T[P]
+  [P in keyof T as Exclude<P, K>]: T[P]
 }
 /**
- * Exclude<keyof T, K>：先通过 Exclude 移除 T 中属于 K 的键名（属性名）。
- * 再遍历剩余的属性并保留其类型
+ * 映射源保持 keyof T（同态映射），再用 as 子句把属于 K 的键 Exclude 掉；
+ * 单键场景下 Exclude<P, K> 等价于 P extends K ? never : P。
+ * 只有映射源是 keyof T 时才会继承 ? 和 readonly 修饰符；
+ * 若写成 { [P in Exclude<keyof T, K>]: T[P] }，可选属性会变成必填、只读修饰符丢失。
+ * 与内置 Omit 的差异：类型带数字索引签名时会丢掉 number 索引，
+ * 需要与内置完全等价时改用 MyPick<T, Exclude<keyof T, K>>。
+ * as 子句需要 TS 4.1+。
  */
+// 另两种写法：
+// type MyOmit<T, K extends keyof T> = { [P in keyof T as P extends K ? never : P]: T[P] }
+// type MyOmit<T, K extends keyof T> = MyPick<T, Exclude<keyof T, K>>
 
 // 或 MyRecord<K extends keyof any, T> = { [P in K]: T }
 // keyof any: string | number | symbol

@@ -23,7 +23,7 @@ const obj2 = {
 }
 console.log(obj2.c) // 3 间接调用内部方法 [[GET]]
 // 7 (直接)调用内部方法 [[GET]]  get(target, propertyKey, receiver) receiver(可选)：用于指定调用时的 this 指向
-Reflect.get(obj2, 'c', { a: 3, b: 4 })
+console.log(Reflect.get(obj2, 'c', { a: 3, b: 4 })) // 7
 
 const proxy1 = new Proxy(obj2, {
   get (target, property) {
