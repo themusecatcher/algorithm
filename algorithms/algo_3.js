@@ -49,13 +49,13 @@ const obj = {
 console.log(transform(obj))
 
 /*
-  最长递增子系列 LIS（Longest Increasing Subsequence）
+  最长递增子序列 LIS（Longest Increasing Subsequence）
   输入：[1, 3, 5, 2, 4, 6, 7]
-  输出：[1, 3, 5, 6, 7]
+  输出：[1, 2, 4, 6, 7]
 */
 function LIS(nums) {
-  if (nums.length === 0) {
-    return []
+  if (nums.length < 2) {
+    return nums
   }
   const res = [[nums[0]]]
   function updateRes (n) {

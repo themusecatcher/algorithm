@@ -1,17 +1,26 @@
 /*
-  JS 数组元素匹配性能比较
-  在长度为 100万 的数组种匹配指定元素性能比较：
-  indexOf  1.174ms     No.2
-  includes  0.899ms     No.1
+  JS 数组元素匹配：indexOf vs includes
+  语义差异：indexOf 返回索引，includes 返回布尔值，且 includes 能识别 NaN
+  结论：两者均为 O(n) 线性扫描，性能基本一致；选型看语义
 */
-const arr = []
-for (let i = 0; i < 5000000; i++) {
-  arr[i] = i
+const arr = Array.from({ length: 10000000 }, (_, i) => i)
+const target = 8000000
+
+const bench = (label, fn, warmup = 5, runs = 30) => {
+  for (let i = 0; i < warmup; i++) fn()
+  const times = []
+  for (let i = 0; i < runs; i++) {
+    const start = performance.now()
+    fn()
+    times.push(performance.now() - start)
+  }
+  times.sort((a, b) => a - b)
+  const median = times[Math.floor(runs / 2)]
+  console.log(`${label}: median ${median.toFixed(3)}ms`)
 }
-console.log('arr:', arr)
-console.time('indexOf')
-console.log('indexOf:', arr.indexOf(4000000))
-console.timeEnd('indexOf') // 1.174ms
-console.time('includes')
-console.log('includes:', arr.includes(4000000))
-console.timeEnd('includes') // 0.899ms
+
+bench('indexOf', () => arr.indexOf(target))
+bench('includes', () => arr.includes(target))
+
+console.log('indexOf(NaN):', [NaN].indexOf(NaN)) // -1
+console.log('includes(NaN):', [NaN].includes(NaN)) // true
